@@ -79,6 +79,9 @@ test("configOf defaults both capabilities on and reads live volatile values", ()
   assert.equal(cfg.enableSearch, true);
   assert.equal(cfg.enableFetch, true);
   assert.equal(configOf({ enableSearch: false, enableFetch: false }).enableSearch, false);
+  const live = { get: () => false };
+  assert.equal(configOf({ enableSearch: live, enableFetch: live }).enableSearch, false);
+  assert.equal(configOf({ enableSearch: live, enableFetch: live }).enableFetch, false);
 });
 
 test("runFetch tries Exa Contents first and stops when it answers", async (t) => {

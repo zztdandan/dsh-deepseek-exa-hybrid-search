@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.4 — 2026-12-21
+
+- Add explicitly tested DSH 0.3.0-rc.2 compatibility without a version exemption.
+- Restore original service method descriptors on unload: Cordis wraps method
+  reads, so direct function identity comparisons left takeover methods behind.
+- Read volatile capability switches through their live refs, like API keys.
+- Add an offline integration test against the installed Cordis and WebRuntime
+  (`npm run test:runtime`, with `DSH_INSTALL_DIR` set to the CLI directory).
+
 ## 1.1.3 — 2026-11-16
 
 - Publish to npm: `dsh plugin --profile web add dsh-deepseek-exa-hybrid-search`
