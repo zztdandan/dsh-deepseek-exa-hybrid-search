@@ -44,11 +44,12 @@ dsh plugin --profile web add https://github.com/zztdandan/dsh-deepseek-exa-hybri
 `pnpm` records the dependency in the profile's `package.json`; the existing
 bundle selection and this plugin's `config` stay as they are.
 
-Version 1.1.4 explicitly supports DSH **0.3.0-rc.2**, as well as the previously
-declared `>=0.2.1-rc.4 <0.3.0-0` range. If DSH reports that `hybrid2` is not
-registered after an engine upgrade, check plugin compatibility first: a refused
-bundle cannot register providers even when its API keys are configured. No
-version exemption is required for DSH 0.3.0-rc.2.
+Version 1.1.4 supports DSH `>=0.2.1-rc.4 <0.5.0-0`: the `ctx.web` config
+(`searchProvider`/`fetchProvider` volatile refs), provider registration,
+credentials lookup and the settings client APIs used here are present and
+unchanged across that range. If DSH reports that `hybrid2` is not registered
+after an engine upgrade, check plugin compatibility first: a refused bundle
+cannot register providers even when its API keys are configured.
 
 ### Update
 
@@ -146,7 +147,7 @@ than leaving a dangling `hybrid2` id with no registered provider).
 
 ## Compatibility
 
-- DSH `>=0.2.1-rc.4 <0.3.0-0` (`engines.dsh`) and the matching
+- DSH `>=0.2.1-rc.4 <0.5.0-0` (`engines.dsh`) and the matching
   `@deepseek-ai/schemastery` (peer).
 - Node.js >= 20 (native `fetch`, `AbortSignal.any`).
 - Zero runtime dependencies beyond the host's schemastery.

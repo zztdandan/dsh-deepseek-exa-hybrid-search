@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Widen the declared DSH compatibility range to `>=0.2.1-rc.4 <0.5.0-0`.
+  The runtime code already relies only on the stable `ctx.web` provider,
+  credentials and settings-client seams shared by DSH 0.2.1-rc.4 through the
+  0.4.0-alpha.1 line; no runtime change is needed.
+
 ## 1.1.4 — 2026-12-21
 
 - Add explicitly tested DSH 0.3.0-rc.2 compatibility without a version exemption.
