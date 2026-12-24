@@ -29,7 +29,7 @@ provider that calls both HTTP APIs directly.
 dsh plugin --profile web add dsh-deepseek-exa-hybrid-search
 ```
 
-Pinning a version is `dsh-deepseek-exa-hybrid-search@1.1.4`. The package is
+Pinning a version is `dsh-deepseek-exa-hybrid-search@1.1.5`. The package is
 prebuilt — `lib/`, `locale/`, the bundle patch and the icon — so installing
 needs no build step and no `allowBuilds` approval.
 
@@ -37,14 +37,14 @@ Without npm access, the same release is installable from git or from the tarball
 attached to the GitHub Release:
 
 ```bash
-dsh plugin --profile web add "github:zztdandan/dsh-deepseek-exa-hybrid-search#v1.1.4"
+dsh plugin --profile web add "github:zztdandan/dsh-deepseek-exa-hybrid-search#v1.1.5"
 dsh plugin --profile web add https://github.com/zztdandan/dsh-deepseek-exa-hybrid-search/releases/latest/download/dsh-deepseek-exa-hybrid-search.tgz
 ```
 
 `pnpm` records the dependency in the profile's `package.json`; the existing
 bundle selection and this plugin's `config` stay as they are.
 
-Version 1.1.4 supports DSH `>=0.2.1-rc.4 <0.5.0-0`: the `ctx.web` config
+Version 1.1.5 supports DSH `>=0.2.1-rc.4 <0.5.0-0`: the `ctx.web` config
 (`searchProvider`/`fetchProvider` volatile refs), provider registration,
 credentials lookup and the settings client APIs used here are present and
 unchanged across that range. If DSH reports that `hybrid2` is not registered

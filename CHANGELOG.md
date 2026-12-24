@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.5 — 2026-12-24
 
 - Widen the declared DSH compatibility range to `>=0.2.1-rc.4 <0.5.0-0`.
   The runtime code already relies only on the stable `ctx.web` provider,
