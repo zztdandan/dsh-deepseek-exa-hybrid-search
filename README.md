@@ -13,7 +13,7 @@ A DeepSeek Harness (`dsh`) web provider that queries **DeepSeek Search API** and
 - One engine down/slow → the other leg still answers (no failed search).
 - One `web_fetch` call → Exa Contents, then DeepSeek Fetch API, then direct HTTP.
 - Independent `enableSearch` / `enableFetch` switches.
-- A settings page (Settings → Hybrid Search) edits keys and switches.
+- A settings page (Settings → Hybrid Search) edits keys, search defaults and switches.
 - No extra tools; the only footprint is the web provider and the settings page.
 
 ## Why a provider (and not MCP)
@@ -84,9 +84,18 @@ settings page), or directly in the profile patch:
   config:
     deepseekApiKey: "sk-..."
     exaApiKey: "..."
+    exaSearchType: auto
+    maxResults: 8
     enableSearch: true
     enableFetch: true
 ```
+
+`maxResults` sets the default for both search providers and the merged list
+(1–50, default 8). A positive integer in the request takes precedence.
+`exaSearchType` applies only to Exa. Choose `auto` (default), `fast`, `lite`,
+`neural`, `deep-lite`, `deep` or `deep-reasoning`. Deep searches may cost more
+and exceed the 6-second attempt timeout or the 25-second overall budget.
+See [Exa search modes](https://exa.ai/docs/reference/search) and [pricing](https://exa.ai/pricing).
 
 Both keys are **plain text in the profile patch** by design. That means
 `dsh --dump-config`, the settings form, and config backups show them — do not
@@ -131,7 +140,7 @@ full-suite (全家桶) API, so no endpoint change is needed.
 ## Settings page
 
 The plugin ships a settings page (Settings → Hybrid Search) that mirrors
-`dsh-opencode-go-quota-settings`: it edits the two keys and the two switches
+`dsh-opencode-go-quota-settings`: it edits the keys, search defaults and switches
 through the official `remote.settings` service, writing the profile patch
 (明文) and hot-applying to the next request.
 

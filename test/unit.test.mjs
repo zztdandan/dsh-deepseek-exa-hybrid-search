@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { apply, mergeSources, __test } from "../lib/index.js";
+import { apply, Config, mergeSources, __test } from "../lib/index.js";
 
 const { normalizeUrl, runFetch, configOf } = __test;
 
@@ -71,6 +71,39 @@ test("mergeSources orders single-engine hits by reciprocal rank and clips long s
   assert.equal(merged[0].url, "https://example.com/first");
   assert.ok(merged[0].snippet.length <= 801, "snippet is clipped");
   assert.ok(merged[0].snippet.endsWith("…"));
+});
+
+test("the settings schema keeps search defaults and rejects invalid values", () => {
+  const defaults = configOf(Config({}));
+  assert.equal(defaults.exaSearchType, "auto");
+  assert.equal(defaults.maxResults, 8);
+  assert.equal(configOf(Config({ maxResults: 5 })).maxResults, 5);
+  assert.throws(() => Config({ exaSearchType: "invalid" }));
+  for (const maxResults of [0, 1.5, 51]) assert.throws(() => Config({ maxResults }));
+});
+
+test("search reads live defaults for both providers and honours a request limit", async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    calls.push(JSON.parse(init.body));
+    return Response.json({ results: [1, 2, 3].map(i => ({ url: "https://example.com/" + i })) });
+  });
+  let search;
+  const web = {
+    registerSearchProvider(provider) { search = provider.search; },
+    registerFetchProvider() {},
+  };
+  let count = 2;
+  const config = Config({ exaApiKey: "test", deepseekApiKey: "test", exaSearchType: "lite", maxResults: count });
+  apply({ web, effect() {}, get() {} }, { ...config, maxResults: { get: () => count } });
+  for (const [request, expected] of [[{}, 2], [{ maxResults: 3 }, 3], [{}, 1]]) {
+    calls.length = 0;
+    const result = await search({ query: "test", ...request });
+    assert.equal(result.sources.length, expected);
+    assert.equal(calls.find(body => body.type === "lite").numResults, expected);
+    assert.equal(calls.find(body => "count" in body).count, expected);
+    count = 1;
+  }
 });
 
 test("configOf defaults both capabilities on and reads live volatile values", () => {
