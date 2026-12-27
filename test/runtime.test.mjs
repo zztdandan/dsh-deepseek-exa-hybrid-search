@@ -8,13 +8,33 @@ import { pathToFileURL } from "node:url";
 import * as hybrid from "../lib/index.js";
 
 const installDir = process.env.DSH_INSTALL_DIR;
+test("DSH accepts the package on 0.3.0-rc.4 and 0.4.0-rc.1 without exemptions", {
+  skip: !installDir && "Set DSH_INSTALL_DIR to the installed CLI directory",
+}, async (t) => {
+  const require = createRequire(resolve(installDir, "package.json"));
+  const { evaluatePluginCompatibility } = await import(pathToFileURL(require.resolve("@deepseek-ai/dsh-app-boot")).href);
+  if (!evaluatePluginCompatibility) return t.skip("This DSH predates the compatibility checker");
+  const manifest = createRequire(import.meta.url)("../package.json");
+  for (const version of ["0.3.0-rc.4", "0.4.0-rc.1"]) {
+    assert.equal(evaluatePluginCompatibility(manifest, {}, version), undefined, version);
+  }
+});
+
 test("installed DSH registers, executes and disposes the hybrid providers", {
   skip: !installDir && "Set DSH_INSTALL_DIR to the installed CLI directory",
 }, async (t) => {
   const require = createRequire(resolve(installDir, "package.json"));
-  const load = (name) => import(pathToFileURL(require.resolve(name)).href);
-  const { Context } = await load("@deepseek-ai/cordis");
-  const { default: Web } = await load("@deepseek-ai/dsh-web");
+  const { Context } = await import(pathToFileURL(require.resolve("@deepseek-ai/cordis")).href);
+  // In a pnpm source checkout, dsh-base owns the Web dependency, not the CLI.
+  let webEntry;
+  try {
+    webEntry = require.resolve("@deepseek-ai/dsh-web");
+  } catch (error) {
+    if (error.code !== "MODULE_NOT_FOUND") throw error;
+    const fromBase = createRequire(require.resolve("@deepseek-ai/dsh-base/package.json"));
+    webEntry = fromBase.resolve("@deepseek-ai/dsh-web");
+  }
+  const { default: Web } = await import(pathToFileURL(webEntry).href);
   const ctx = new Context();
   t.after(() => ctx.fiber.dispose());
   const webFiber = ctx.plugin(Web, { searchProvider: "hybrid2", fetchProvider: "hybrid2-fetch" });
